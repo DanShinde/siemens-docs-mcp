@@ -412,10 +412,25 @@ def _render_list(tag: Tag, indent: str, opts: _Options) -> str:
 # Table rendering
 # ---------------------------------------------------------------------------
 
+def _text_lines(node: Tag) -> list[str]:
+    """Plain text of ``node``, one line per block element; inline elements stay inside their line."""
+    lines: list[str] = []
+    run: list[str] = []
+    for child in node.children:
+        if isinstance(child, Tag) and child.name.lower() == "br":
+            _flush_run(run, lines)
+        elif isinstance(child, Tag) and child.name.lower() not in _INLINE_TAGS:
+            _flush_run(run, lines)
+            lines.extend(_text_lines(child))
+        else:
+            run.append(child.get_text())
+    _flush_run(run, lines)
+    return lines
+
+
 def _render_safety_table(table: Tag) -> str:
     """Render a Siemens safety/note/warning table as a Markdown blockquote."""
-    lines = [_clean_text(line) for line in table.get_text("\n", strip=True).split("\n")]
-    lines = [line for line in lines if line]
+    lines = _text_lines(table)
     if not lines:
         return ""
     label = lines[0].capitalize()

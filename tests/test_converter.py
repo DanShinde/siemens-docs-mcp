@@ -42,6 +42,15 @@ def test_iox_fixture_admonition_rendered() -> None:
     assert "> **" in md
 
 
+def test_safety_table_keeps_inline_markup_in_its_line() -> None:
+    html = (
+        '<table class="safety"><tr><td>Notice</td><td><p>Switch the <b>RUN</b> CPU off, see the '
+        '<a href="x">manual</a>.</p><p>Then load.<br>Then start.</p></td></tr></table>'
+    )
+    md = html_to_markdown(html, "T")
+    assert "> **Notice**\n>\n> Switch the RUN CPU off, see the manual.\n> Then load.\n> Then start.\n" in md, md
+
+
 def test_list_item_keeps_inline_markup() -> None:
     html = (
         '<ul><li><a href="https://h/access?ft:baseId=1">LAD (S7-1200)</a></li>'
